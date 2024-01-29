@@ -6,6 +6,7 @@
       <ul>
         <% product.errors.each do |error| %>
           <li><%= error.full_message %></li>
+          <% puts error.full_message %>
         <% end %>
       </ul>
     </div>

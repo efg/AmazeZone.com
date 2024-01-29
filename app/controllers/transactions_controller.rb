@@ -13,6 +13,12 @@ class TransactionsController < ApplicationController
   # GET /transactions/new
   def new
     @transaction = Transaction.new
+    # We add these lines so that the selected product’s data fields and user’s credit cards are available to the views at the front end
+    if @product.nil?
+      @product = Product.find(params[:product_id])
+    end
+    @credit_cards = current_user.credit_cards
+
   end
 
   # GET /transactions/1/edit
