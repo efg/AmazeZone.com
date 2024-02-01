@@ -3,7 +3,12 @@ class TransactionsController < ApplicationController
 
   # GET /transactions or /transactions.json
   def index
-    @transactions = Transaction.all
+    if current_user.id != nil
+      @transactions = Transaction.where(user_id: current_user.id)
+    else
+      @transactions = Transaction.all
+    end
+
   end
 
   # GET /transactions/1 or /transactions/1.json
@@ -28,9 +33,16 @@ class TransactionsController < ApplicationController
   # POST /transactions or /transactions.json
   def create
     @transaction = Transaction.new(transaction_params)
-
+    # We create the transaction number using a random string of length 10
+    @transaction.transaction_number = Array.new(10){[*"A".."Z",*"0".."9"].sample}.join
+    @product = Product.find(params[:transaction][:product_id])
+    # We link the transaction to the current user and their credit card
+    @transaction.user = current_user
     respond_to do |format|
       if @transaction.save
+        # We update the original product quantity after saving the transaction
+        @product.quantity = @product.quantity - @transaction.quantity
+        @product.save
         format.html { redirect_to @transaction, notice: "Transaction was successfully created." }
         format.json { render :show, status: :created, location: @transaction }
       else
@@ -70,6 +82,7 @@ class TransactionsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def transaction_params
-      params.require(:transaction).permit(:transaction_number, :quantity, :total_cost)
+      # params.require(:transaction).permit(:transaction_number, :quantity, :total_cost)
+      params.require(:transaction).permit(:quantity, :total_cost, :product_id, :credit_card_id)
     end
 end
