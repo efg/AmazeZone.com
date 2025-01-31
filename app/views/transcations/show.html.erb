@@ -1,0 +1,10 @@
+<p style="color: green"><%= notice %></p>
+
+<%= render @transcation %>
+
+<div>
+  <%= link_to "Edit this transcation", edit_transcation_path(@transcation) %> |
+  <%= link_to "Back to transcations", transcations_path %>
+
+  <%= button_to "Destroy this transcation", @transcation, method: :delete %>
+</div>

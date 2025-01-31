@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Transcations" %>
+
+<h1>Transcations</h1>
+
+<div id="transcations">
+  <% @transcations.each do |transcation| %>
+    <%= render transcation %>
+    <p>
+      <%= link_to "Show this transcation", transcation %>
+    </p>
+  <% end %>
+</div>
+
+<%= link_to "New transcation", new_transcation_path %>
