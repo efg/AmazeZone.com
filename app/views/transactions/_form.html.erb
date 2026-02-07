@@ -1,0 +1,63 @@
+<%= form_with(model: transaction, local: true) do |form| %>
+  <% if transaction.errors.any? %>
+    <div id="error_explanation" style="color: red">
+      <h2><%= pluralize(transaction.errors.count, "error") %> prohibited this transaction from being saved:</h2>
+
+      <ul>
+        <% transaction.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <h3>Purchasing: <%= @product.name %></h3>
+  <p><strong>Unit Price:</strong> $<%= @product.price %></p>
+
+  <div class="field">
+    <%= form.label :quantity, style: "display: block" %>
+    <% max_qty = @product.quantity %>
+    <%= form.number_field :quantity,
+                          id: 'quantity',
+                          min: 1,
+                          max: max_qty,
+                          value: 1,
+                          onchange: "calculateTotalPrice();",
+                          onkeyup: "calculateTotalPrice();" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :total_cost, "Total Cost", style: "display: block" %>
+    <%= form.text_field :total_cost, id: 'total_cost', readonly: true, value: @product.price %>
+  </div>
+
+  <%= form.hidden_field :product_id, value: @product.id %>
+
+  <div class="field">
+    <%= form.label :credit_card_id, "Select Credit Card", style: "display: block" %>
+    <%= form.collection_select :credit_card_id,
+                               current_user.credit_cards,
+                               :id,
+                               :card_number,
+                               { prompt: "Choose a card..." },
+                               { required: true } %>
+  </div>
+
+  <br>
+  <div class="actions">
+    <%= form.submit "Complete Purchase" %>
+  </div>
+
+  <script type="text/javascript">
+      function calculateTotalPrice() {
+          // Grab the price from Ruby variable
+          var price = <%= @product.price %>;
+          var quantity = document.getElementById('quantity').value;
+
+          // Calculate and update the total cost field
+          var total = quantity * price;
+          document.getElementById('total_cost').value = total.toFixed(2); // Keeps 2 decimal places
+      }
+  </script>
+
+<% end %>
