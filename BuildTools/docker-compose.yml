@@ -1,0 +1,39 @@
+name: Amazezone
+
+services:
+  ruby:
+    build:
+      context: ..
+      dockerfile: BuildTools/ruby/dockerfile
+    image: amazezone:local
+    # Build the image only if it does not exist locally (a normal `up` does not
+    # rebuild; pass `--build` to force a rebuild, e.g. after Gemfile/dockerfile changes).
+    pull_policy: missing
+    container_name: amazezone
+    restart: unless-stopped
+    # command: ["sleep", "infinity"]
+    env_file:
+      - .env
+    volumes:
+      - ..:/app
+      - gem_cache:/usr/local/bundle
+    ports:
+      - "3004:3004"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3004/healthz"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 5
+      start_period: 30s
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - public
+
+networks:
+  public:
+
+volumes:
+  gem_cache:
